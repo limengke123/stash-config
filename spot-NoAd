@@ -1,10 +1,10 @@
 #!name=Spotify去广告
-#!desc=Spotify去广告加部分解锁会员功能,音质不能设置为超高
+#!desc=Spotify去广告加部分解锁会员功能,音质不能设置为超高,适用于9.1.98版本及以后。
 #!icon=https://img.icons8.com/?size=100&id=ZuQiaFCa1vXe&format=png&color=000000
-#!date=260426
+#!date=261123
 
 name: Spotify去广告
-desc: Spotify去广告加部分解锁会员功能,音质不能设置为超高
+desc: Spotify去广告加部分解锁会员功能,音质不能设置为超高,适用于9.1.98版本及以后。
 
 rules:
   - AND,((DOMAIN-SUFFIX,spotify.com),(PROTOCOL,QUIC)),REJECT
@@ -16,11 +16,14 @@ http:
     - '*spclient.spotify.com'
 
   header-rewrite:
-    - '^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/user-customization-service\/v1\/customize$ request-del If-None-Match'
+    - '^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/nebula\/v.\/configuration\/attributes request-del If-None-Match'
+    - '^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/remote-config-resolver\/v.\/configuration request-del If-None-Match'
 
   url-rewrite:
     - '^https:\/\/(spclient\.wg|.*-spclient)\.spotify\.com(:443)?\/pendragon - reject'
-    - '^https:\/\/.*-spclient\.spotify\.com(:443)?\/pam-view-service\/ - reject'
+    - '^https:\/\/(spclient\.wg|.*-spclient)\.spotify\.com(:443)?\/watch-feed-entrypoints\/v.\/discovery-from-seed - reject'
+    # 上游已注释：仅改变设置界面会员信息显示，可以删去；需要时取消注释即可恢复
+    # - '^https:\/\/.*-spclient\.spotify\.com(:443)?\/pam-view-service\/ - reject'
     - '^https:\/\/.*37i9dQZF1EYkqdzj48dyYq - reject'
 
   script:
@@ -29,8 +32,15 @@ http:
       type: request
       timeout: 10
 
-    - match: '^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/(bootstrap\/v1\/bootstrap|user-customization-service\/v1\/customize)$'
-      name: spotify-proto-ev3
+    - match: '^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/(bootstrap\/v1\/bootstrap|nebula\/v1\/configuration\/attributes)(\?.*)?$'
+      name: spotify-proto-261110
+      type: response
+      require-body: true
+      binary-mode: true
+      timeout: 10
+
+    - match: '^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/remote-config-resolver\/v.\/configuration'
+      name: spotify-remote
       type: response
       require-body: true
       binary-mode: true
@@ -62,8 +72,12 @@ script-providers:
     url: https://raw.githubusercontent.com/Amlabort/MY_clash/refs/heads/main/files/lpx/js/spot-gabo.js
     interval: 86400
 
-  spotify-proto-ev3:
-    url: https://raw.githubusercontent.com/Amlabort/MY_clash/refs/heads/main/files/lpx/js/spot-proto-ev3.js
+  spotify-proto-261110:
+    url: https://raw.githubusercontent.com/Amlabort/MY_clash/refs/heads/main/files/lpx/js/261110-spot.js
+    interval: 86400
+
+  spotify-remote:
+    url: https://raw.githubusercontent.com/Amlabort/MY_clash/refs/heads/main/files/lpx/js/spot-remote.js
     interval: 86400
 
   spotify-no-search-ad:
@@ -77,3 +91,4 @@ script-providers:
   spotify-no-scroll-ad:
     url: https://raw.githubusercontent.com/Amlabort/MY_clash/refs/heads/main/files/lpx/js/spot-NoScrollAd.js
     interval: 86400
+
